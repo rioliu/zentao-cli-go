@@ -65,7 +65,7 @@ var flagProfileRef string
 
 // newClient builds a client for the resolved target (profile or env).
 func newClient() (*zclient.Client, error) {
-	server, account, password, token, err := resolveCredentials()
+	server, account, password, token, insecure, err := resolveCredentials()
 	if err != nil {
 		return nil, err
 	}
@@ -73,6 +73,7 @@ func newClient() (*zclient.Client, error) {
 		return nil, fmt.Errorf("no target configured: set ZENTAO_URL/ZENTAO_ACCOUNT/ZENTAO_PASSWORD or add a profile (zentao profile add)")
 	}
 	c := zclient.New(server, account, password)
+	c.SetInsecureTLS(insecure)
 	if path := zclient.DefaultSessionCachePath(); path != "" {
 		c.AttachSessionCache(path)
 	}
@@ -93,8 +94,10 @@ func newClient() (*zclient.Client, error) {
 // The password comes from ZENTAO_PASSWORD when set (env wins), otherwise from
 // the profile's saved password; it may be empty while cached sessions live.
 // The token comes from ZENTAO_TOKEN (env only - profiles store no token;
-// adopted tokens live in the session cache) and may be empty.
-func resolveCredentials() (server, account, password, token string, err error) {
+// adopted tokens live in the session cache) and may be empty. The insecure
+// flag comes from the selected profile (self-signed TLS targets; false for
+// env targets, which carry no profile).
+func resolveCredentials() (server, account, password, token string, insecure bool, err error) {
 	token = os.Getenv("ZENTAO_TOKEN")
 	ref := flagProfileRef
 	if ref == "" {
@@ -104,17 +107,17 @@ func resolveCredentials() (server, account, password, token string, err error) {
 		s := profile.Load(profile.DefaultPath())
 		p, err := s.Get(ref)
 		if err != nil {
-			return "", "", "", "", err
+			return "", "", "", "", false, err
 		}
 		pw := p.Password
 		if env := os.Getenv("ZENTAO_PASSWORD"); env != "" {
 			pw = env
 		}
-		return p.Server, p.Account, pw, token, nil
+		return p.Server, p.Account, pw, token, p.Insecure, nil
 	}
 
 	if server, account = os.Getenv("ZENTAO_URL"), os.Getenv("ZENTAO_ACCOUNT"); server != "" && account != "" {
-		return server, account, os.Getenv("ZENTAO_PASSWORD"), token, nil
+		return server, account, os.Getenv("ZENTAO_PASSWORD"), token, false, nil
 	}
 
 	if path := profile.DefaultPath(); path != "" {
@@ -124,10 +127,10 @@ func resolveCredentials() (server, account, password, token string, err error) {
 			if env := os.Getenv("ZENTAO_PASSWORD"); env != "" {
 				pw = env
 			}
-			return p.Server, p.Account, pw, token, nil
+			return p.Server, p.Account, pw, token, p.Insecure, nil
 		}
 	}
-	return "", "", "", token, nil
+	return "", "", "", token, false, nil
 }
 
 // extractProfileFlag pulls the global --profile <ref> / --profile=<ref> out
