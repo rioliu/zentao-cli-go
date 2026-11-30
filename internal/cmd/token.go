@@ -36,7 +36,7 @@ func runToken(args []string) int {
 		return 2
 	}
 
-	server, account, password, envToken, err := resolveCredentials()
+	server, account, password, envToken, insecure, err := resolveCredentials()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "ERROR: %v\n", err)
 		return 1
@@ -47,6 +47,7 @@ func runToken(args []string) int {
 	}
 
 	c := zclient.New(server, account, password)
+	c.SetInsecureTLS(insecure)
 	if path := zclient.DefaultSessionCachePath(); path != "" {
 		c.AttachSessionCache(path)
 	}

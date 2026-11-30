@@ -26,6 +26,7 @@
 package zclient
 
 import (
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -54,9 +55,10 @@ type Client struct {
 
 // newHTTP builds a client that never follows redirects: zentao answers 302
 // WITH the payload in the body (JS snippets or JSON acks) and following the
-// redirect would discard it.
+// redirect would discard it. The transport is an explicit clone of the
+// default so TLS verification can be toggled per target (SetInsecureTLS).
 func newHTTP(jar http.CookieJar) *http.Client {
-	return &http.Client{Jar: jar, CheckRedirect: func(*http.Request, []*http.Request) error {
+	return &http.Client{Jar: jar, Transport: http.DefaultTransport.(*http.Transport).Clone(), CheckRedirect: func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
 	}}
 }
@@ -73,6 +75,25 @@ func New(baseURL, account, password string) *Client {
 		// user view (comment then fails with 'no access permission').
 		client: newHTTP(restJar),
 		web:    newHTTP(webJar),
+	}
+}
+
+// SetInsecureTLS toggles TLS certificate verification on both HTTP realms,
+// for servers behind self-signed or otherwise untrusted certificates
+// (curl -k semantics). Callers remember the choice in the target's profile.
+// Pooled connections carry the TLS state of their handshake, so idle ones
+// are dropped on every change.
+func (c *Client) SetInsecureTLS(on bool) {
+	for _, cl := range []*http.Client{c.client, c.web} {
+		tr, ok := cl.Transport.(*http.Transport)
+		if !ok {
+			continue
+		}
+		if tr.TLSClientConfig == nil {
+			tr.TLSClientConfig = &tls.Config{}
+		}
+		tr.TLSClientConfig.InsecureSkipVerify = on
+		tr.CloseIdleConnections()
 	}
 }
 

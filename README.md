@@ -91,12 +91,17 @@ zentao login -s http://zentao.corp/zentao -u admin -p 'password'
 
 # token auth (CI-friendly): verified against the server, no password involved
 zentao login -s http://zentao.corp/zentao -u admin --token "$TOKEN"
+
+# HTTPS with a self-signed certificate
+zentao login -s https://zentao.corp/zentao -u admin --password-stdin --insecure
 ```
 
 `login` always verifies credentials **fresh** - a cached session never masks a
 wrong password. Useful options: `--as prod` saves a short alias,
 `--save-password` stores the password (0600) so expired sessions can renew
-without prompting.
+without prompting, and `--insecure` accepts self-signed/unknown TLS
+certificates (remembered in the profile, so later commands and logins need
+no flag).
 
 **Token auth.** `--token TOKEN` (or the `ZENTAO_TOKEN` env var) replaces the
 password with a REST API token: it is verified against the server, then stored
@@ -331,7 +336,7 @@ zentao logout              # drop cached sessions (the server session then
 
 | Command | Purpose |
 |---|---|
-| `zentao login [-s URL -u ACCOUNT [-p PASS \| --password-stdin \| --token TOKEN]] [--as A] [--save-password]` | authenticate, save profile, warm sessions |
+| `zentao login [-s URL -u ACCOUNT [-p PASS \| --password-stdin \| --token TOKEN]] [--as A] [--save-password] [--insecure]` | authenticate, save profile, warm sessions |
 | `zentao token [--fresh]` | print an authorized REST API token (for CI) |
 | `zentao logout` | drop cached sessions |
 | `zentao comment add <module> <id> --content HTML \| --content-file F` | add a comment (F = `-` reads stdin) |

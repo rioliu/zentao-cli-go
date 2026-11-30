@@ -27,6 +27,7 @@ type Profile struct {
 	Server   string `json:"server"`
 	Account  string `json:"account"`
 	Password string `json:"password,omitempty"` // opt-in only, 0600 file
+	Insecure bool   `json:"insecure,omitempty"` // skip TLS verification (self-signed certs)
 	LastUsed string `json:"lastUsedTime,omitempty"`
 }
 

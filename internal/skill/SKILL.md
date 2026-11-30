@@ -60,6 +60,7 @@ themselves in their terminal.
 zentao login -s http://zentao.corp/zentao -u admin --password-stdin   # safe for scripts/agents
 zentao login -s http://zentao.corp/zentao -u admin -p PASS            # human use (visible in history)
 zentao login -s http://zentao.corp/zentao -u admin --token "$TOKEN"   # token auth, no password
+zentao login -s https://zentao.corp/zentao -u admin --password-stdin --insecure  # self-signed TLS certificate
 zentao login                          # verify the currently resolved target
 zentao token                          # print an authorized REST API token (CI)
 
