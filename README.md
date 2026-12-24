@@ -441,4 +441,4 @@ See `specs/overrides.yaml` for the full list. Highlights:
 
 ## License
 
-MIT - see [LICENSE](LICENSE).
+MITNC-1.0 (MIT + NO CLAUDE) - see [LICENSE](LICENSE).
