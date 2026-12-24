@@ -9,7 +9,7 @@ import (
 
 func TestContent_HasPortableFrontmatter(t *testing.T) {
 	text := string(Content)
-	for _, want := range []string{"---", "name: zentao-cli-go", "description:", "license: MIT"} {
+	for _, want := range []string{"---", "name: zentao-cli-go", "description:", "license: LicenseRef-MITNC-1.0"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("SKILL.md missing %q", want)
 		}

@@ -1,7 +1,7 @@
 ---
 name: zentao-cli-go
 description: Operate Zentao (禅道) project management via the zentao Go CLI - add and list comments on any object (story, task, bug, epic, testcase...), create test resources (test cases 测试用例, test runs 测试单, builds 提测), manage connection profiles for multiple Zentao instances, and verify login. Use when the user mentions zentao, 禅道, comments, 评论, 留言, stories, 需求, bugs, epics, test cases, 测试用例, 测试单, or working with Zentao objects.
-license: MIT
+license: LicenseRef-MITNC-1.0
 compatibility: Requires the `zentao` binary (brew install rioliu/tap/zentao-cli-go) and ZENTAO_URL/ZENTAO_ACCOUNT/ZENTAO_PASSWORD or a saved profile. Tested with Zentao open source 22.4.
 metadata:
   author: Rio Liu
